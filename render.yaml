@@ -1,0 +1,22 @@
+# Render Blueprint (free tier). Deploys one web service that builds the React
+# SPA and runs the Express API (which serves the SPA). Database is Neon (free).
+# Docs: docs/deploy-render.md
+services:
+  - type: web
+    name: bogcha
+    runtime: node
+    plan: free
+    buildCommand: "cd web && npm ci && npm run build && cd ../server && npm ci"
+    startCommand: "node server/src/server.js"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PGSSLMODE
+        value: require
+      - key: JWT_SECRET
+        generateValue: true          # Render generates a random secret
+      - key: DATABASE_URL
+        sync: false                  # paste your Neon connection string in the dashboard
+      - key: IDENTITY_KEY
+        sync: false                  # paste `openssl rand -base64 32` in the dashboard

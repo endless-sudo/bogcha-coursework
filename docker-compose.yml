@@ -1,0 +1,24 @@
+# Local development database. Production uses Azure Database for PostgreSQL.
+# Start with:  docker compose up -d db
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bogcha-db
+    environment:
+      POSTGRES_USER: bogcha
+      POSTGRES_PASSWORD: bogcha
+      POSTGRES_DB: bogcha
+    ports:
+      - "5432:5432"
+    volumes:
+      - bogcha-pgdata:/var/lib/postgresql/data
+      # Schema is auto-loaded the first time the volume is created:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bogcha -d bogcha"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  bogcha-pgdata:
