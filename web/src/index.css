@@ -219,3 +219,8 @@ body { background: var(--background); color: var(--foreground); overflow-x: hidd
 .av-child-initial { width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:#fce7f3; color:#9d174d; font-weight:800; }
 @media(max-width:1050px) { .av-overview { grid-template-columns:1fr; } .av-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .av-heading,.av-filters { padding:14px; } .av-metric { padding:13px; } .av-table th,.av-table td { padding:10px 12px; } }
+
+.av-activity { grid-column:1 / -1; }
+.av-activity ul { padding:4px 20px 12px; }
+.av-activity li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.av-activity time { color:var(--muted-foreground); font-size:12px; text-align:right; }

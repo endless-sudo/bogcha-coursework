@@ -15,6 +15,7 @@ All routes use JSON. Protected routes require an Authorization: Bearer <accessTo
 | GET, POST | /groups | List or create groups with name and capacity |
 | GET, POST | /children | List or create children with group_id, name and birth_date |
 | PUT, DELETE | /children/:childId | Update name, birth_date and group_id, or archive a child |
+| GET | /activity | Recent changes filtered by the caller’s permissions |
 | GET | /attendance/summary?end=YYYY-MM-DD&days=14 | Daily counts for active children, up to 31 days |
 | GET | /finance/summary | Invoice totals, latest 200 invoices and 50 payments |
 | GET, POST | /attendance | Read by day or record child_id, day and check_in or absence |

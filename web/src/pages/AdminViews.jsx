@@ -42,6 +42,7 @@ export function OverviewInsights({ kgId, version, onNavigate }) {
   const day = localDay();
   const attendance = useResource(kgId ? '/kindergartens/'+kgId+'/attendance/summary?end='+day+'&days=14' : null, version);
   const finance = useResource(kgId ? '/kindergartens/'+kgId+'/finance/summary' : null, version);
+  const activity = useResource(kgId ? '/kindergartens/'+kgId+'/activity' : null, version);
   const days = attendance.data?.days || [];
   const max = Math.max(1, ...days.map(d => d.total));
   return <div className="av-overview">
@@ -66,6 +67,14 @@ export function OverviewInsights({ kgId, version, onNavigate }) {
         <div><span>Outstanding</span><strong>{formatUZS(finance.data.totals.outstanding)}</strong></div>
         <Button variant="outline" onClick={() => onNavigate('finance')}>Open finance →</Button>
       </div>}
+    </Card>
+    <Card className="av-activity"><Heading title="Recent activity" subtitle="Latest recorded changes in this workspace"/>
+      <State resource={activity}/>
+      {activity.data && <ul>{activity.data.activity.map((a,i) => <li key={a.created_at+'-'+i}>
+        <strong>{({'child.created':'Child added','child.updated':'Child updated','child.archived':'Child archived','group.created':'Group created','attendance.recorded':'Attendance recorded','invoice.created':'Invoice created','payment.recorded':'Payment recorded'})[a.action] || a.action}</strong>
+        <time dateTime={a.created_at}>{new Date(a.created_at).toLocaleString()}</time>
+      </li>)}</ul>}
+      {activity.data && !activity.data.activity.length && <EmptyState title="No recent activity" hint="Changes will appear here as staff use the workspace."/>}
     </Card>
   </div>;
 }

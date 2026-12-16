@@ -20,6 +20,7 @@ export default function AdminDashboard({ user, onLogout }) {
   ];
   const [section, setSection] = useState('overview');
   const [search, setSearch] = useState('');
+  const [childGroup, setChildGroup] = useState('');
   const [kg, setKg] = useState(null);
   const [groups, setGroups] = useState([]);
   const [children, setChildren] = useState([]);
@@ -74,7 +75,7 @@ export default function AdminDashboard({ user, onLogout }) {
     return <Badge>—</Badge>;
   };
 
-  const visibleChildren = children.filter(c => c.name.toLowerCase().includes(search.toLowerCase()) || groupName(c.group_id).toLowerCase().includes(search.toLowerCase()));
+  const visibleChildren = children.filter(c => (!childGroup || c.group_id === childGroup) && (c.name.toLowerCase().includes(search.toLowerCase()) || groupName(c.group_id).toLowerCase().includes(search.toLowerCase())));
 
   const actions = section === 'children' && kg ? (
     <>
@@ -140,6 +141,9 @@ export default function AdminDashboard({ user, onLogout }) {
           {section === 'children' && (
             <Card>
               <div className="av-heading"><div><h2>Child directory</h2><p>{visibleChildren.length} active records · search by name or group</p></div></div>
+              <div className="av-filters"><Select id="child-group-filter" label="Filter by group" value={childGroup} onChange={e => setChildGroup(e.target.value)}>
+                <option value="">All groups</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </Select></div>
               <div className="av-table-wrap">
                 <table className="av-table"><thead><tr><th scope="col">Child</th><th scope="col">Group</th><th scope="col">Birth date</th><th scope="col">Today</th><th scope="col">Actions</th></tr></thead>
                 <tbody>{visibleChildren.map(c => <tr key={c.id}>

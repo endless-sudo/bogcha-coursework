@@ -3,7 +3,7 @@
 import { Router } from 'express';
 import { query } from '../db.js';
 import { requireAuth } from '../auth/middleware.js';
-import { requirePermission } from '../rbac.js';
+import { requirePermission, permissionsFor } from '../rbac.js';
 import { audit } from '../audit.js';
 import { protectPinfl, maskPinfl } from '../crypto/pinfl.js';
 
@@ -252,5 +252,21 @@ resourcesRouter.get('/finance/summary', requirePermission('finance.view', tenant
       FROM payments p JOIN invoices i ON i.id = p.invoice_id JOIN children c ON c.id = i.child_id
       WHERE c.kindergarten_id = $1 ORDER BY p.created_at DESC LIMIT 50`, [req.tenantId])).rows;
     res.json({ totals, invoices, payments });
+  } catch (err) { next(err); }
+});
+
+// Show only activity categories the current tenant role may view.
+resourcesRouter.get('/activity', requirePermission('children.view', tenant), async (req, res, next) => {
+  try {
+    const permissions = await permissionsFor(req.user, req.tenantId);
+    const can = key => permissions.has('*') || permissions.has(key);
+    const actions = ['child.created','child.updated','child.archived'];
+    if (can('groups.view')) actions.push('group.created');
+    if (can('attendance.view')) actions.push('attendance.recorded');
+    if (can('finance.view')) actions.push('invoice.created','payment.recorded');
+    const { rows } = await query(
+      'SELECT action, created_at FROM audit WHERE kindergarten_id=$1 AND action=ANY($2::text[]) ORDER BY created_at DESC LIMIT 12',
+      [req.tenantId, actions]);
+    res.json({ activity: rows });
   } catch (err) { next(err); }
 });

@@ -77,6 +77,9 @@ try {
     const invoices = await test('Read invoice balance', prefix + '/children/' + childId + '/invoices', [200], { token });
     results.push({ name: 'Paid balance is zero', pass: invoices?.invoices?.[0]?.balance === 0 });
   }
+  const activity = await test('Workspace activity', prefix + '/activity', [200], { token });
+  results.push({ name: 'Activity includes recorded changes', pass: activity?.activity?.some(a => a.action === 'child.created') });
+  if (parent?.accessToken) await test('Parent denied activity', prefix + '/activity', [403], { token: parent.accessToken });
   const trend = await test('Attendance trend summary', prefix + '/attendance/summary?end=2026-12-16&days=14', [200], { token });
   results.push({ name: 'Trend contains recorded absence', pass: trend?.days?.length === 14 && trend.days.at(-1).absent >= 1 });
   await test('Invalid trend date rejected', prefix + '/attendance/summary?end=2026-02-31', [400], { token });
