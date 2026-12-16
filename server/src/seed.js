@@ -14,7 +14,9 @@ const PERMISSIONS = [
 const ROLE_PERMS = {
   kindergarten_admin: PERMISSIONS.map((p) => p[0]),
   teacher: ['groups.view', 'children.view', 'attendance.view', 'attendance.manage'],
-  parent: ['children.view', 'finance.view'],
+  // Parents get NO tenant-wide permissions. They use the ownership-scoped
+  // /api/me endpoints so they can only ever see their own linked children.
+  parent: [],
 };
 
 async function main() {

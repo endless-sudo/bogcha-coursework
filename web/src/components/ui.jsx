@@ -1,49 +1,103 @@
-// Small, accessible UI primitives styled with Tailwind (shadcn-style patterns
-// from the UI Pro Max skill: role-based tokens, visible focus rings, clear
-// disabled/hover states).
+// Core UI primitives — token-based, accessible, spec-driven sizing.
+// Variants/sizes follow the UI UX Pro Max component specs.
 
-export function Button({ children, variant = 'primary', className = '', ...props }) {
+export function Button({ children, variant = 'primary', size = 'default', className = '', ...props }) {
   const base =
-    'inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition ' +
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ' +
-    'disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap ' +
+    'transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50 select-none';
+  const sizes = {
+    sm: 'h-8 px-3 text-sm',
+    default: 'h-10 px-4 text-sm',
+    icon: 'h-10 w-10',
+  };
   const variants = {
-    primary: 'bg-brand text-brand-fg hover:bg-indigo-700',
-    ghost: 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50',
+    primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+    secondary: 'bg-muted text-foreground hover:bg-border',
+    outline: 'border border-border bg-card text-foreground hover:bg-muted',
+    ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+    destructive: 'bg-danger text-white hover:opacity-90',
   };
   return (
-    <button className={`${base} ${variants[variant]} ${className}`} {...props}>
+    <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props}>
       {children}
     </button>
   );
 }
 
 export function Card({ children, className = '' }) {
+  return <div className={`rounded-lg border border-border bg-card shadow-xs ${className}`}>{children}</div>;
+}
+
+export function Field({ label, id, error, hint, children }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>{children}</div>
+    <div className="space-y-1.5">
+      {label && <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>}
+      {children}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
   );
 }
 
-export function Input({ label, id, error, ...props }) {
+const control =
+  'w-full h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground ' +
+  'placeholder:text-muted-foreground focus-ring transition-shadow';
+
+export function Input({ label, id, error, hint, className = '', ...props }) {
   return (
-    <label htmlFor={id} className="block space-y-1">
-      {label && <span className="text-sm font-medium text-slate-700">{label}</span>}
-      <input
-        id={id}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm
-                   focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-        {...props}
-      />
-      {error && <span className="text-xs text-red-600">{error}</span>}
-    </label>
+    <Field label={label} id={id} error={error} hint={hint}>
+      <input id={id} className={`${control} ${className}`} {...props} />
+    </Field>
   );
 }
 
-export function Stat({ label, value }) {
+export function Select({ label, id, error, children, className = '', ...props }) {
+  return (
+    <Field label={label} id={id} error={error}>
+      <select id={id} className={`${control} ${className}`} {...props}>{children}</select>
+    </Field>
+  );
+}
+
+export function Badge({ children, tone = 'neutral' }) {
+  const tones = {
+    neutral: 'bg-muted text-muted-foreground',
+    success: 'bg-success/10 text-success',
+    warning: 'bg-warning/10 text-warning',
+    danger: 'bg-danger/10 text-danger',
+    accent: 'bg-accent/10 text-accent',
+  };
+  return (
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+export function Stat({ label, value, sub }) {
   return (
     <Card className="p-5">
-      <div className="text-sm text-slate-500">{label}</div>
-      <div className="mt-1 text-3xl font-bold text-slate-900">{value}</div>
+      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+      {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
     </Card>
+  );
+}
+
+export function Spinner({ className = '' }) {
+  return (
+    <svg className={`animate-spin ${className}`} width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.2" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function EmptyState({ title, hint }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-1 py-12 text-center">
+      <p className="text-sm font-medium text-foreground">{title}</p>
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+    </div>
   );
 }

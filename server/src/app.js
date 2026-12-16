@@ -11,6 +11,7 @@ import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { kindergartensRouter } from './routes/kindergartens.js';
 import { resourcesRouter } from './routes/resources.js';
+import { meRouter } from './routes/me.js';
 
 export function createApp() {
   const app = express();
@@ -62,6 +63,7 @@ export function createApp() {
   // Routes
   app.use('/api', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/me', meRouter);
   app.use('/api/kindergartens', kindergartensRouter);
   app.use('/api/kindergartens/:kid', resourcesRouter);
 
