@@ -1,0 +1,252 @@
+{
+  "checkedAt": "2026-12-16T09:47:12.995Z",
+  "scope": "Disposable local PostgreSQL and copied coursework source",
+  "results": [
+    {
+      "name": "Health",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Anonymous denial",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "name": "Invalid token denial",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "name": "Invalid registration",
+      "expected": [
+        400
+      ],
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "Admin login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Valid parent registration",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Registration grants parent role",
+      "pass": true
+    },
+    {
+      "name": "List kindergartens",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Parent login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Parent linked children",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Parent denied tenant groups",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "Unknown tenant denied",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "Invalid group rejected",
+      "expected": [
+        400
+      ],
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "Create group",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Read groups after SQL metacharacters",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Create synthetic child",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "PINFL masked in response",
+      "pass": true
+    },
+    {
+      "name": "Read children",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Record attendance",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Update attendance via upsert",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Read attendance",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Create invoice",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Record manual payment",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Read invoice balance",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Paid balance is zero",
+      "pass": true
+    },
+    {
+      "name": "General child PUT supported",
+      "expected": [
+        200,
+        204
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "General child DELETE supported",
+      "expected": [
+        200,
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "Archived child cannot be updated",
+      "expected": [
+        404
+      ],
+      "actual": 404,
+      "pass": true
+    },
+    {
+      "name": "Refresh access token",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Logout revokes refresh token",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "Revoked refresh denied",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "name": "Parent logout",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    }
+  ]
+}

@@ -44,7 +44,7 @@ resourcesRouter.get('/children', requirePermission('children.view', tenant), asy
   try {
     const { group_id } = req.query;
     const params = [req.tenantId];
-    let sql = 'SELECT id, name, birth_date, group_id, active, pinfl_last4 FROM children WHERE kindergarten_id = $1';
+    let sql = 'SELECT id, name, birth_date, group_id, active, pinfl_last4 FROM children WHERE kindergarten_id = $1 AND active = true';
     if (group_id) { params.push(group_id); sql += ` AND group_id = $${params.length}`; }
     sql += ' ORDER BY name';
     const { rows } = await query(sql, params);
@@ -173,4 +173,34 @@ resourcesRouter.post('/payments', requirePermission('finance.manage', tenant), a
     if (err.code === '23505') return res.status(409).json({ error: 'Duplicate payment reference' });
     next(err);
   }
+});
+
+// Update or archive a child within the current tenant. Archiving preserves
+// attendance and financial records associated with the child.
+resourcesRouter.put('/children/:childId', requirePermission('children.manage', tenant), async (req, res, next) => {
+  try {
+    const { name, birth_date, group_id } = req.body || {};
+    if (typeof name !== 'string' || !name.trim() || !birth_date || !group_id)
+      return res.status(400).json({ error: 'name, birth_date and group_id required' });
+    const group = await query('SELECT 1 FROM groups WHERE id = $1 AND kindergarten_id = $2', [group_id, req.tenantId]);
+    if (!group.rowCount) return res.status(400).json({ error: 'group not in this kindergarten' });
+    const { rows } = await query(
+      'UPDATE children SET name = $1, birth_date = $2, group_id = $3 WHERE id = $4 AND kindergarten_id = $5 AND active = true RETURNING id, name, birth_date, group_id, active, pinfl_last4',
+      [name.trim(), birth_date, group_id, req.params.childId, req.tenantId]);
+    if (!rows.length) return res.status(404).json({ error: 'child not found' });
+    await audit(req.user.id, req.tenantId, 'child.updated', rows[0].id);
+    const c = rows[0];
+    res.json({ child: { ...c, pinfl_last4: undefined, pinfl: maskPinfl(c.pinfl_last4) } });
+  } catch (err) { next(err); }
+});
+
+resourcesRouter.delete('/children/:childId', requirePermission('children.manage', tenant), async (req, res, next) => {
+  try {
+    const { rows } = await query(
+      'UPDATE children SET active = false WHERE id = $1 AND kindergarten_id = $2 AND active = true RETURNING id',
+      [req.params.childId, req.tenantId]);
+    if (!rows.length) return res.status(404).json({ error: 'child not found' });
+    await audit(req.user.id, req.tenantId, 'child.archived', rows[0].id);
+    res.status(204).end();
+  } catch (err) { next(err); }
 });

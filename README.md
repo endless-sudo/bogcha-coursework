@@ -4,10 +4,7 @@ Full-stack web application for the **UDE5007CM Web Development** capstone course
 A kindergarten-management platform: role-based staff/admin portal, a parent view,
 and a public landing page.
 
-> Academic integrity: this is my own work. AI tools were used to assist with
-> planning, design guidance, concept explanation, debugging and proofreading, as
-> declared in the technical report's AI Acknowledgement section. All submitted
-> code and documentation are my own, written and understood by me.
+> AI assistance was used for implementation, debugging, tests and documentation. Review and understand all submitted work and acknowledge assistance in the report.
 
 ## Tech stack
 
@@ -18,7 +15,7 @@ and a public landing page.
 | Backend | Node.js + Express, RESTful API |
 | Database | PostgreSQL (`pg`, parameterised queries) |
 | Auth | JWT access tokens + hashed refresh tokens, bcrypt password hashing |
-| Hosting | Microsoft Azure (App Service + Azure Database for PostgreSQL) |
+| Hosting | Render and managed PostgreSQL |
 
 ## Repository layout
 
@@ -30,17 +27,7 @@ web/        React admin + parent frontend
 landing/   Public marketing landing page
 ```
 
-## Status — build milestones
-
-- [x] M0 — Repo, PostgreSQL schema, ER diagram
-- [ ] M1 — Express skeleton: config, middleware, security headers, CORS, DB pool
-- [ ] M2 — Auth: register, login, JWT, password hashing, validation
-- [ ] M3 — CRUD modules: kindergartens, groups, children, attendance, invoices, payments
-- [ ] M4 — Frontend wired to API, responsive, design system
-- [ ] M5 — Deploy to Azure (HTTPS, managed Postgres, secrets)
-- [ ] M6 — Testing, technical report, install/user guides, demo video
-
-## Local setup
+## Documentation`n`nSee docs/api-guide.md, docs/install-guide.md, docs/user-guide.md and docs/er-diagram.md.`n`n## Local setup
 
 See `docs/install-guide.md` (added in M6). In brief:
 
@@ -57,3 +44,4 @@ npm run dev
 # 3. Frontend
 cd web && npm install && npm run dev
 ```
+
