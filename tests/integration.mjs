@@ -99,3 +99,5 @@ await writeFile('local-integration-results.json', JSON.stringify({
 }, null, 2) + '\n');
 console.log(JSON.stringify(results, null, 2));
 
+
+if (results.some(r => !r.pass)) process.exitCode = 1;

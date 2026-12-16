@@ -27,7 +27,11 @@ web/        React admin + parent frontend
 landing/   Public marketing landing page
 ```
 
-## Documentation`n`nSee docs/api-guide.md, docs/install-guide.md, docs/user-guide.md and docs/er-diagram.md.`n`n## Local setup
+## Documentation
+
+See docs/api-guide.md, docs/install-guide.md, docs/user-guide.md and docs/er-diagram.md.
+
+## Local setup
 
 See `docs/install-guide.md` (added in M6). In brief:
 
@@ -44,4 +48,5 @@ npm run dev
 # 3. Frontend
 cd web && npm install && npm run dev
 ```
+
 
