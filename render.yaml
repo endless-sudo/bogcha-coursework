@@ -6,7 +6,7 @@ services:
     name: bogcha
     runtime: node
     plan: free
-    buildCommand: "cd web && npm ci && npm run build && cd ../server && npm ci"
+    buildCommand: "cd web && npm ci --include=dev && npm run build && cd ../server && npm ci"
     startCommand: "node server/src/server.js"
     healthCheckPath: /api/health
     envVars:
