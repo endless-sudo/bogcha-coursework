@@ -177,3 +177,45 @@ body { background: var(--background); color: var(--foreground); overflow-x: hidd
 .bog-mobile-brand { display:none; font:700 20px/1 'Fredoka',system-ui,sans-serif; color:#9d174d; }
 @media(max-width:850px) { .bog-mobile-brand { display:block; } }
 @media(max-width:600px) { .bog-stat { padding:13px; } .bog-stat-icon { margin-bottom:8px; } }
+
+/* Operational workspace */
+.av-stack { display:grid; gap:20px; }
+.av-overview { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(220px,.8fr); gap:18px; }
+.av-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid var(--border); }
+.av-heading h2 { font:700 20px/1.2 'Fredoka',system-ui,sans-serif; }
+.av-heading p { margin-top:4px; color:var(--muted-foreground); font-size:13px; }
+.av-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.av-metric { background:white; border:1px solid var(--border); border-radius:18px; padding:16px 18px; }
+.av-metric span,.av-snapshot span { color:var(--muted-foreground); font-size:13px; font-weight:700; }
+.av-metric strong { display:block; margin-top:6px; font:700 clamp(19px,2vw,27px)/1.15 'Fredoka',system-ui,sans-serif; overflow-wrap:anywhere; }
+.av-metric.green strong { color:#15803d; } .av-metric.amber strong { color:#a45108; }
+.av-chart-bars { display:flex; align-items:end; gap:clamp(3px,1vw,12px); height:160px; padding:18px 20px 0; }
+.av-bar-column { flex:1; min-width:0; text-align:center; }
+.av-bar-stack { height:115px; display:flex; flex-direction:column-reverse; justify-content:flex-start; gap:0; border-radius:5px 5px 0 0; background:#fff5fa; overflow:hidden; }
+.av-bar-stack i { display:block; width:100%; min-height:0; }
+.av-bar-column small { display:block; margin-top:5px; font-size:11px; color:var(--muted-foreground); }
+.av-legend { display:flex; flex-wrap:wrap; gap:14px; padding:12px 20px 18px; color:var(--muted-foreground); font-size:12px; }
+.av-legend span { display:flex; align-items:center; gap:5px; }
+.av-legend i { display:inline-block; width:9px; height:9px; border-radius:3px; }
+.av-bar-stack .present,.av-legend .present { background:#9d174d; }
+.av-bar-stack .absent,.av-legend .absent { background:#f4ad54; }
+.av-snapshot { display:grid; gap:0; padding:8px 20px 18px; }
+.av-snapshot > div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+.av-snapshot strong { font-size:14px; text-align:right; }
+.av-snapshot button { margin-top:12px; }
+.av-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; padding:16px 20px; }
+.av-filters > div { min-width:135px; flex:1; }
+.av-table-wrap { overflow-x:auto; }
+.av-table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; }
+.av-table th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-foreground); font-weight:800; }
+.av-table th,.av-table td { padding:12px 18px; border-top:1px solid var(--border); white-space:nowrap; }
+.av-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.av-state,.av-error,.av-message { margin:12px 18px; padding:10px 12px; border-radius:10px; font-size:14px; }
+.av-state { display:flex; align-items:center; gap:8px; color:var(--muted-foreground); }
+.av-error { color:#a11b19; background:#fff0ee; }
+.av-message { color:#166534; background:#edfff6; }
+.av-toast { position:fixed; z-index:60; bottom:20px; right:20px; background:#166534; color:white; border-radius:12px; padding:12px 18px; box-shadow:0 8px 24px #24162225; }
+.av-child-name { display:flex; gap:10px; align-items:center; }
+.av-child-initial { width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:#fce7f3; color:#9d174d; font-weight:800; }
+@media(max-width:1050px) { .av-overview { grid-template-columns:1fr; } .av-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .av-heading,.av-filters { padding:14px; } .av-metric { padding:13px; } .av-table th,.av-table td { padding:10px 12px; } }

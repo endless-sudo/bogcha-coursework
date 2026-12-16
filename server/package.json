@@ -11,7 +11,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "migrate": "node src/migrate.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "seed:history": "node src/seed-demo-history.js"
   },
   "dependencies": {
     "bcryptjs": "3.0.2",

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api } from '../api.js';
+import { OverviewInsights, AttendanceView, FinanceView, ChildEditor, localDay } from './AdminViews.jsx';
 import { AppShell } from '../components/AppShell.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { Button, Card, Input, Select, Stat, Badge, Spinner, EmptyState } from '../components/ui.jsx';
@@ -7,7 +8,7 @@ import { IconOverview, IconChildren, IconFinance, IconPlus, IconCheck, IconCalen
 import { formatUZS, uzsToTiyin, formatDate } from '../lib/format.js';
 import { useLang } from '../i18n.jsx';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
 
 export default function AdminDashboard({ user, onLogout }) {
   const { t } = useLang();
@@ -26,6 +27,15 @@ export default function AdminDashboard({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modal, setModal] = useState(null);
+  const [version, setVersion] = useState(0);
+  const [toast, setToast] = useState('');
+  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 3500); return () => clearTimeout(timer); }, [toast]);
+  function changed(message) {
+    if (message) setToast(message);
+    setVersion(v => v + 1);
+    if (kg) api('/kindergartens/'+kg.id+'/attendance?day='+today())
+      .then(d => setAttendance(Object.fromEntries(d.attendance.map(a => [a.child_id,a])))).catch(() => {});
+  }
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -39,6 +49,7 @@ export default function AdminDashboard({ user, onLogout }) {
         api(`/kindergartens/${k.id}/children`),
         api(`/kindergartens/${k.id}/attendance?day=${today()}`),
       ]);
+      setVersion(v => v + 1);
       setGroups(groups); setChildren(children);
       setAttendance(Object.fromEntries(attendance.map((a) => [a.child_id, a])));
     } catch (err) { setError(err.message); } finally { setLoading(false); }
@@ -95,6 +106,7 @@ export default function AdminDashboard({ user, onLogout }) {
                 <Stat icon={<IconOverview />} tone="amber" label={t('ov.capacity')} value={capacity} sub={`${Math.round((children.length / Math.max(capacity, 1)) * 100)}${t('ov.filled')}`} />
                 <Stat icon={<IconCheck />} tone="green" label={t('ov.present')} value={present} sub={formatDate(today())} />
               </div>
+              <OverviewInsights kgId={kg.id} version={version} onNavigate={setSection}/>
               <div className="bog-overview-grid">
                 <Card className="bog-capacity">
                   <div className="bog-panel-heading"><h2>Group capacity</h2><p>Active children and available places</p></div>
@@ -125,52 +137,35 @@ export default function AdminDashboard({ user, onLogout }) {
             </div>
           )}
 
-          {(section === 'children' || section === 'attendance') && (
-            <Card className="overflow-hidden">
-              <Table head={[t('tbl.name'), t('tbl.group'), 'PINFL', t('tbl.today'), '']}>
-                {visibleChildren.map((c) => (
-                  <tr key={c.id} className="border-t border-border hover:bg-muted/50">
-                    <Td className="font-medium">{c.name}</Td>
-                    <Td className="text-muted-foreground">{groupName(c.group_id)}</Td>
-                    <Td className="font-mono text-xs text-muted-foreground">{c.pinfl || '—'}</Td>
-                    <Td>{statusBadge(c)}</Td>
-                    <Td className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => mark(c, { check_in: new Date().toISOString() })}><IconCheck /> {t('act.in')}</Button>
-                        <Button variant="ghost" size="sm" onClick={() => mark(c, { absence: 'excused' })}>{t('act.absent')}</Button>
-                        <Button variant="ghost" size="sm" onClick={() => setModal({ type: 'finance', child: c })}>{t('act.invoices')}</Button>
-                      </div>
-                    </Td>
-                  </tr>
-                ))}
-              </Table>
-              {visibleChildren.length === 0 && <EmptyState title={t('empty.children.t')} hint={t('empty.children.d')} />}
+          {section === 'children' && (
+            <Card>
+              <div className="av-heading"><div><h2>Child directory</h2><p>{visibleChildren.length} active records · search by name or group</p></div></div>
+              <div className="av-table-wrap">
+                <table className="av-table"><thead><tr><th scope="col">Child</th><th scope="col">Group</th><th scope="col">Birth date</th><th scope="col">Today</th><th scope="col">Actions</th></tr></thead>
+                <tbody>{visibleChildren.map(c => <tr key={c.id}>
+                  <td><div className="av-child-name"><span className="av-child-initial">{c.name[0]}</span><strong>{c.name}</strong></div></td>
+                  <td>{groupName(c.group_id)}</td><td>{formatDate(c.birth_date)}</td><td>{statusBadge(c)}</td>
+                  <td><div className="av-actions">
+                    <Button size="sm" variant="outline" onClick={() => setModal({type:'edit',child:c})}>Edit</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setModal({type:'finance',child:c})}>Invoices</Button>
+                  </div></td>
+                </tr>)}</tbody></table>
+                {!visibleChildren.length && <EmptyState title="No matching children" hint="Clear the search or add a child to a group."/>}
+              </div>
             </Card>
           )}
-
-          {section === 'finance' && (
-            <>
-              <Card className="overflow-hidden">
-                <Table head={[t('tbl.child'), t('tbl.group'), '']}>
-                  {children.map((c) => (
-                    <tr key={c.id} className="border-t border-border hover:bg-muted/50">
-                      <Td className="font-medium">{c.name}</Td>
-                      <Td className="text-muted-foreground">{groupName(c.group_id)}</Td>
-                      <Td className="text-right"><Button variant="outline" size="sm" onClick={() => setModal({ type: 'finance', child: c })}>{t('fin.manage')}</Button></Td>
-                    </tr>
-                  ))}
-                </Table>
-                {children.length === 0 && <EmptyState title={t('empty.billing.t')} hint={t('empty.billing.d')} />}
-              </Card>
-              <p className="mt-3 text-xs text-muted-foreground">{t('fin.note')}</p>
-            </>
-          )}
+          {section === 'attendance' && <AttendanceView kgId={kg.id} children={children} groups={groups} onChanged={() => changed()}/>}
+          {section === 'finance' && <FinanceView kgId={kg.id} children={children} version={version}
+            onOpenChild={child => child && setModal({type:'finance',child})}/>}
         </>
       )}
 
       {modal === 'group' && <GroupForm kgId={kg.id} onClose={() => setModal(null)} onDone={load} />}
       {modal === 'child' && <ChildForm kgId={kg.id} groups={groups} onClose={() => setModal(null)} onDone={load} />}
-      {modal?.type === 'finance' && <FinanceModal kgId={kg.id} child={modal.child} onClose={() => setModal(null)} />}
+      {modal?.type === 'edit' && <ChildEditor kgId={kg.id} child={modal.child} groups={groups}
+        onClose={() => setModal(null)} onDone={message => { setToast(message); load(); }}/>}
+      {modal?.type === 'finance' && <FinanceModal kgId={kg.id} child={modal.child} onClose={() => { setModal(null); changed(); }} />}
+      {toast && <div className="av-toast" role="status">{toast}</div>}
     </AppShell>
   );
 }

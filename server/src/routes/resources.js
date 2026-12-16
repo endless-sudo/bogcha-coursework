@@ -44,7 +44,7 @@ resourcesRouter.get('/children', requirePermission('children.view', tenant), asy
   try {
     const { group_id } = req.query;
     const params = [req.tenantId];
-    let sql = 'SELECT id, name, birth_date, group_id, active, pinfl_last4 FROM children WHERE kindergarten_id = $1 AND active = true';
+    let sql = 'SELECT id, name, birth_date::text AS birth_date, group_id, active, pinfl_last4 FROM children WHERE kindergarten_id = $1 AND active = true';
     if (group_id) { params.push(group_id); sql += ` AND group_id = $${params.length}`; }
     sql += ' ORDER BY name';
     const { rows } = await query(sql, params);
@@ -202,5 +202,55 @@ resourcesRouter.delete('/children/:childId', requirePermission('children.manage'
     if (!rows.length) return res.status(404).json({ error: 'child not found' });
     await audit(req.user.id, req.tenantId, 'child.archived', rows[0].id);
     res.status(204).end();
+  } catch (err) { next(err); }
+});
+
+// Daily attendance counts for the selected period. Counts describe recorded
+// attendance for the tenant; the current active roster supplies the baseline.
+resourcesRouter.get('/attendance/summary', requirePermission('attendance.view', tenant), async (req, res, next) => {
+  try {
+    const end = String(req.query.end || '');
+    const days = Number(req.query.days || 14);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(end) || !Number.isFinite(Date.parse(end)) ||
+        new Date(end).toISOString().slice(0, 10) !== end || !Number.isInteger(days) || days < 1 || days > 31)
+      return res.status(400).json({ error: 'Valid end date and 1–31 days required' });
+    const { rows } = await query(
+      `WITH dates AS (
+         SELECT generate_series($2::date - ($3::int - 1), $2::date, interval '1 day')::date AS day
+       ), roster AS (
+         SELECT count(*)::int AS total FROM children WHERE kindergarten_id = $1 AND active
+       )
+       SELECT to_char(d.day, 'YYYY-MM-DD') AS day, r.total,
+         count(a.id) FILTER (WHERE a.check_in IS NOT NULL)::int AS present,
+         count(a.id) FILTER (WHERE a.absence IS NOT NULL)::int AS absent
+       FROM dates d CROSS JOIN roster r
+       LEFT JOIN attendance a ON a.day = d.day AND a.child_id IN
+         (SELECT id FROM children WHERE kindergarten_id = $1 AND active)
+       GROUP BY d.day, r.total ORDER BY d.day`, [req.tenantId, end, days]);
+    res.json({ days: rows });
+  } catch (err) { next(err); }
+});
+
+resourcesRouter.get('/finance/summary', requirePermission('finance.view', tenant), async (req, res, next) => {
+  try {
+    const base = `WITH balances AS (
+      SELECT i.id, i.child_id, c.name AS child_name, i.month, i.amount, i.due_date,
+        COALESCE(sum(p.amount), 0) AS paid
+      FROM invoices i JOIN children c ON c.id = i.child_id
+      LEFT JOIN payments p ON p.invoice_id = i.id
+      WHERE c.kindergarten_id = $1
+      GROUP BY i.id, c.name
+    )`;
+    const totals = (await query(base + ` SELECT count(*)::int AS invoices,
+      COALESCE(sum(amount),0) AS billed, COALESCE(sum(paid),0) AS paid,
+      COALESCE(sum(GREATEST(amount-paid,0)),0) AS outstanding,
+      count(*) FILTER (WHERE amount > paid AND due_date < CURRENT_DATE)::int AS overdue
+      FROM balances`, [req.tenantId])).rows[0];
+    const invoices = (await query(base + ` SELECT *, amount-paid AS balance FROM balances
+      ORDER BY due_date DESC, child_name LIMIT 200`, [req.tenantId])).rows;
+    const payments = (await query(`SELECT p.id, p.amount, p.reference, p.created_at, i.month, c.name AS child_name
+      FROM payments p JOIN invoices i ON i.id = p.invoice_id JOIN children c ON c.id = i.child_id
+      WHERE c.kindergarten_id = $1 ORDER BY p.created_at DESC LIMIT 50`, [req.tenantId])).rows;
+    res.json({ totals, invoices, payments });
   } catch (err) { next(err); }
 });

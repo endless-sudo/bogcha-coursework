@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-16T09:47:12.995Z",
+  "checkedAt": "2026-12-16T10:38:20.236Z",
   "scope": "Disposable local PostgreSQL and copied coursework source",
   "results": [
     {
@@ -188,6 +188,54 @@
     },
     {
       "name": "Paid balance is zero",
+      "pass": true
+    },
+    {
+      "name": "Attendance trend summary",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Trend contains recorded absence",
+      "pass": true
+    },
+    {
+      "name": "Invalid trend date rejected",
+      "expected": [
+        400
+      ],
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "Finance summary",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Finance summary includes paid invoice and payment",
+      "pass": true
+    },
+    {
+      "name": "Parent denied attendance summary",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "Parent denied finance summary",
+      "expected": [
+        403
+      ],
+      "actual": 403,
       "pass": true
     },
     {

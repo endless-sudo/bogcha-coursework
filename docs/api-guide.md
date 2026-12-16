@@ -15,9 +15,11 @@ All routes use JSON. Protected routes require an Authorization: Bearer <accessTo
 | GET, POST | /groups | List or create groups with name and capacity |
 | GET, POST | /children | List or create children with group_id, name and birth_date |
 | PUT, DELETE | /children/:childId | Update name, birth_date and group_id, or archive a child |
+| GET | /attendance/summary?end=YYYY-MM-DD&days=14 | Daily counts for active children, up to 31 days |
+| GET | /finance/summary | Invoice totals, latest 200 invoices and 50 payments |
 | GET, POST | /attendance | Read by day or record child_id, day and check_in or absence |
 | GET | /children/:childId/invoices | List invoices and balances |
 | POST | /invoices | Create with child_id, month, amount in tiyin and due_date |
 | POST | /payments | Record a manual payment with invoice_id, amount and reference |
 
-The last seven resource paths are relative to the tenant prefix. Permissions and membership are checked by the server. Registration always assigns the parent role. An administrator must link children separately. Responses include 400 for invalid input, 401 for missing credentials, 403 for denied access, 404 for missing records and 409 for duplicates. Deletion archives children to preserve historical records. Payments do not charge cards.
+Resource paths after /api/me/children are relative to the tenant prefix. Permissions and membership are checked by the server. Registration always assigns the parent role. An administrator must link children separately. Responses include 400 for invalid input, 401 for missing credentials, 403 for denied access, 404 for missing records and 409 for duplicates. Deletion archives children to preserve historical records. Payments do not charge cards.

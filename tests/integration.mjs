@@ -77,6 +77,15 @@ try {
     const invoices = await test('Read invoice balance', prefix + '/children/' + childId + '/invoices', [200], { token });
     results.push({ name: 'Paid balance is zero', pass: invoices?.invoices?.[0]?.balance === 0 });
   }
+  const trend = await test('Attendance trend summary', prefix + '/attendance/summary?end=2026-12-16&days=14', [200], { token });
+  results.push({ name: 'Trend contains recorded absence', pass: trend?.days?.length === 14 && trend.days.at(-1).absent >= 1 });
+  await test('Invalid trend date rejected', prefix + '/attendance/summary?end=2026-02-31', [400], { token });
+  const finance = await test('Finance summary', prefix + '/finance/summary', [200], { token });
+  results.push({ name: 'Finance summary includes paid invoice and payment', pass: finance?.invoices?.some(i => i.child_id === childId && Number(i.balance) === 0) && finance?.payments?.some(p => p.reference === 'QA-LOCAL') });
+  if (parent?.accessToken) {
+    await test('Parent denied attendance summary', prefix + '/attendance/summary?end=2026-12-16', [403], { token: parent.accessToken });
+    await test('Parent denied finance summary', prefix + '/finance/summary', [403], { token: parent.accessToken });
+  }
   await test('General child PUT supported', prefix + '/children/' + childId, [200, 204], {
     method: 'PUT', token, body: { name: 'QA Updated', birth_date: '2022-01-01', group_id: group.group.id }
   });

@@ -1,6 +1,7 @@
 param(
   [string]$CourseworkRoot = (Split-Path -Parent $PSScriptRoot),
-  [string]$PostgresBin = 'C:/Users/user/Downloads/PostgreSQL/bin'
+  [string]$PostgresBin = 'C:/Users/user/Downloads/PostgreSQL/bin',
+  [switch]$WithDemoHistory
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
@@ -36,6 +37,12 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Migration failed' }
   & node (Join-Path $work 'server/src/seed.js') | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Seed failed' }
+  if ($WithDemoHistory) {
+    & node (Join-Path $work 'server/src/seed-demo-history.js')
+    if ($LASTEXITCODE -ne 0) { throw 'Demo history seed failed' }
+    & node (Join-Path $work 'server/src/seed-demo-history.js')
+    if ($LASTEXITCODE -ne 0) { throw 'Demo history repeat failed' }
+  }
   & node (Join-Path $root 'tests/integration.mjs')
   if ($LASTEXITCODE -ne 0) { throw 'Integration audit failed' }
 } finally {
