@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -78,3 +79,101 @@ body { background: var(--background); color: var(--foreground); overflow-x: hidd
   outline: none;
   box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
 }
+
+
+/* Admin workspace uses the original Bogcha palette and layout. */
+
+.bog-admin {
+  --background:#fff8fc; --foreground:#241622; --card:#fff; --card-foreground:#241622;
+  --muted:#fff0f7; --muted-foreground:#675764; --border:#eddce5; --input:#ddc4d1;
+  --ring:#9d174d; --primary:#9d174d; --primary-hover:#83113e; --primary-foreground:#fff;
+  --accent:#9d174d; --accent-foreground:#fff; --radius:1.25rem;
+  --sidebar:264px; --topbar:72px; min-height:100vh; background:var(--background);
+  color:var(--foreground); font-family:'Nunito',system-ui,sans-serif;
+}
+.bog-admin :focus-visible { outline:3px solid #9d174d; outline-offset:3px; }
+.bog-skip { position:fixed; top:-100px; left:16px; z-index:100; padding:12px; background:white; }
+.bog-skip:focus { top:12px; }
+.bog-sidebar { position:fixed; inset:0 auto 0 0; width:var(--sidebar); z-index:40; display:flex; flex-direction:column; background:#fff; border-right:1px solid var(--border); box-shadow:8px 0 35px #5319360a; }
+.bog-brand-row { min-height:var(--topbar); display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--border); }
+.bog-brand { display:flex; align-items:center; gap:11px; }
+.bog-brand-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:white; background:linear-gradient(145deg,#db5b95,#9d174d); box-shadow:0 8px 18px #9d174d38; }
+.bog-brand strong { display:block; font:700 22px/1 'Fredoka',system-ui,sans-serif; }
+.bog-brand small,.bog-account small { display:block; margin-top:4px; color:var(--muted-foreground); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+.bog-nav { flex:1; padding:20px 12px; overflow:auto; }
+.bog-nav p { margin:0 10px 8px; color:#796673; font-size:10px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+.bog-nav p:not(:first-child) { margin-top:25px; }
+.bog-nav button { width:100%; display:flex; align-items:center; gap:12px; padding:11px 12px; margin:3px 0; border-radius:13px; color:#675764; font-size:14px; font-weight:700; text-align:left; }
+.bog-nav button svg { width:20px; height:20px; flex:none; }
+.bog-nav button:hover { background:#fff0f7; color:#83113e; }
+.bog-nav button.is-active { color:#83113e; background:#fce7f3; }
+.bog-chevron { margin-left:auto; opacity:.65; font-size:20px; }
+.bog-account { border-top:1px solid var(--border); padding:16px; display:flex; align-items:center; gap:10px; }
+.bog-avatar { width:38px; height:38px; display:grid; place-items:center; flex:none; border-radius:13px; background:#fce7f3; color:#9d174d; font-weight:800; }
+.bog-account-copy { flex:1; min-width:0; }
+.bog-account-copy strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+.bog-account-copy small { text-transform:capitalize; letter-spacing:0; font-weight:600; }
+.bog-account button,.bog-menu,.bog-mobile-close { border:1px solid var(--border); border-radius:11px; background:white; padding:8px 11px; color:#675764; font-size:20px; line-height:1; }
+.bog-main { margin-left:var(--sidebar); min-width:0; }
+.bog-topbar { height:var(--topbar); position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:0 28px; background:#fffffff0; border-bottom:1px solid var(--border); backdrop-filter:blur(16px); }
+.bog-search { display:flex; align-items:center; gap:10px; width:min(360px,45%); padding:9px 12px; border:1px solid var(--border); border-radius:13px; color:#675764; background:#fff8fc; }
+.bog-search input { width:100%; min-width:0; background:transparent; border:0; outline:none; font-size:14px; }
+.bog-search:focus-within { border-color:#9d174d; }
+.bog-search kbd { border:1px solid var(--border); background:white; border-radius:5px; padding:0 5px; font-size:12px; }
+.bog-top-actions,.bog-heading-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.bog-online { display:inline-flex; align-items:center; gap:7px; border:1px solid #c7edd3; border-radius:999px; padding:6px 10px; color:#166534; background:#edfff6; font-size:12px; font-weight:800; }
+.bog-online i { width:8px; height:8px; border-radius:50%; background:#15803d; }
+.bog-content { max-width:1500px; margin:auto; padding:28px clamp(18px,3vw,42px) 48px; }
+.bog-page-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+.bog-page-heading p,.bog-panel-heading p { color:var(--muted-foreground); font-size:13px; font-weight:600; }
+.bog-page-heading h1 { font:700 clamp(26px,3vw,36px)/1.15 'Fredoka',system-ui,sans-serif; letter-spacing:-.025em; }
+.bog-overview img { border-radius:19px; }
+.bog-overview .grid > div { border-radius:18px; border-color:var(--border); box-shadow:0 8px 24px #541a370b; }
+.bog-overview-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr); gap:18px; }
+.bog-panel-heading { padding:17px 20px; border-bottom:1px solid var(--border); }
+.bog-panel-heading h2 { font:700 19px/1.25 'Fredoka',system-ui,sans-serif; }
+.bog-capacity-row { display:grid; grid-template-columns:minmax(75px,1fr) minmax(60px,1fr) auto; align-items:center; gap:12px; padding:11px 20px; font-size:14px; font-weight:700; }
+.bog-capacity-row small { color:var(--muted-foreground); }
+.bog-track { height:8px; border-radius:999px; overflow:hidden; background:#fce7f3; }
+.bog-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#db5b95,#9d174d); }
+.bog-panel-empty { padding:16px 20px; color:var(--muted-foreground); }
+.bog-quick { display:grid; gap:8px; padding:14px; }
+.bog-quick button { display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-radius:12px; padding:10px 12px; color:#83113e; background:#fff8fc; text-align:left; font-weight:700; font-size:14px; }
+.bog-quick button:hover { background:#fce7f3; }
+.bog-quick button span { margin-left:auto; }
+.bog-menu,.bog-mobile-close,.bog-scrim { display:none; }
+@media(max-width:850px) {
+  .bog-sidebar { visibility:hidden; transform:translateX(-105%); transition:transform .2s ease; }
+  .bog-sidebar.is-open { visibility:visible; transform:translateX(0); }
+  .bog-scrim { display:block; position:fixed; inset:0; z-index:35; background:#24162266; }
+  .bog-menu,.bog-mobile-close { display:block; }
+  .bog-main { margin-left:0; }
+  .bog-topbar { padding:0 16px; gap:10px; }
+  .bog-search { flex:1; width:auto; }
+  .bog-online { display:none; }
+}
+@media(max-width:600px) {
+  .bog-overview-grid { grid-template-columns:1fr; }
+  .bog-topbar { flex-wrap:wrap; height:auto; min-height:64px; padding:10px 12px; }
+  .bog-top-actions { margin-left:auto; }
+  .bog-search { order:3; flex-basis:100%; }
+  .bog-page-heading { align-items:flex-start; flex-direction:column; }
+  .bog-content { padding:18px 14px 36px; }
+}
+@media(prefers-reduced-motion:reduce) { .bog-sidebar { transition:none; } }
+
+.bog-stat { padding:18px; border-radius:18px; border:1px solid var(--border); background:white; }
+.bog-stat-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; margin-bottom:12px; }
+.bog-stat-icon svg { width:21px; height:21px; }
+.bog-stat-rose { background:#fce7f3; color:#9d174d; }
+.bog-stat-blue { background:#eef2ff; color:#3159c7; }
+.bog-stat-amber { background:#fff5d9; color:#a45108; }
+.bog-stat-green { background:#dcfce7; color:#15803d; }
+.bog-stat-value { font:700 28px/1.1 'Fredoka',system-ui,sans-serif; color:#241622; }
+.bog-stat-label { margin-top:5px; font-size:14px; font-weight:700; color:#675764; }
+.bog-stat-sub { margin-top:4px; font-size:12px; color:#675764; }
+.bog-admin table thead { background:#fff0f7; color:#675764; }
+.bog-admin table tbody tr:hover { background:#fff8fc; }
+.bog-mobile-brand { display:none; font:700 20px/1 'Fredoka',system-ui,sans-serif; color:#9d174d; }
+@media(max-width:850px) { .bog-mobile-brand { display:block; } }
+@media(max-width:600px) { .bog-stat { padding:13px; } .bog-stat-icon { margin-bottom:8px; } }

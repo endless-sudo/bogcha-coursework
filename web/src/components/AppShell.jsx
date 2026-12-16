@@ -1,79 +1,53 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang, LangSwitcher } from '../i18n.jsx';
 
-function Logo() {
-  return (
-    <div className="flex items-center gap-2">
-      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">B</div>
-      <span className="text-[15px] font-semibold tracking-tight">Bogcha</span>
-    </div>
-  );
-}
+const SearchIcon = () => <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>;
+const MenuIcon = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>;
+const Brand = () => <div className="bog-brand"><span className="bog-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/><path d="m8 12 3 3 5-6"/></svg></span><span><strong>Bogcha</strong><small>Admin portal</small></span></div>;
 
-function NavItem({ item, active, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-ring ${
-        active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-      }`}
-    >
-      <span className={active ? 'text-accent' : 'text-muted-foreground'}>{item.icon}</span>
-      {item.label}
-    </button>
-  );
-}
-
-// nav: [{ key, label, icon }], active key, onNavigate(key)
-export function AppShell({ user, onLogout, nav, active, onNavigate, actions, children }) {
-  const [open, setOpen] = useState(false);
+export function AppShell({ user, onLogout, nav, active, onNavigate, actions, onSearch, searchValue, children }) {
   const { t } = useLang();
-  const current = nav.find((n) => n.key === active);
-
-  return (
-    <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
-      {/* Sidebar (desktop) */}
-      <aside className="hidden border-r border-border bg-card md:flex md:flex-col">
-        <div className="px-5 py-4"><Logo /></div>
-        <nav className="flex-1 space-y-1 px-3">
-          {nav.map((n) => <NavItem key={n.key} item={n} active={n.key === active} onClick={() => onNavigate(n.key)} />)}
-        </nav>
-        <div className="space-y-2 border-t border-border p-3">
-          <LangSwitcher />
-          <div className="truncate px-2 pt-1 text-sm font-medium text-foreground">{user.name}</div>
-          <div className="px-2 text-xs capitalize text-muted-foreground">{user.role}</div>
-          <button onClick={onLogout} className="w-full rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-ring">
-            {t('nav.signout')}
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile top bar */}
-      <div className="flex flex-col">
-        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <LangSwitcher />
-            <button onClick={() => setOpen((o) => !o)} className="rounded-md p-2 text-muted-foreground hover:bg-muted focus-ring" aria-label="Menu">☰</button>
-          </div>
-        </div>
-        {open && (
-          <div className="space-y-1 border-b border-border bg-card p-3 md:hidden">
-            {nav.map((n) => <NavItem key={n.key} item={n} active={n.key === active} onClick={() => { onNavigate(n.key); setOpen(false); }} />)}
-            <button onClick={onLogout} className="w-full rounded-md px-3 py-2 text-left text-sm text-muted-foreground hover:bg-muted focus-ring">{t('nav.signout')}</button>
-          </div>
-        )}
-
-        <main className="flex-1">
-          <div className="mx-auto max-w-5xl px-5 py-8">
-            <div className="mb-6 flex items-center justify-between gap-3">
-              <h1 className="text-xl font-semibold tracking-tight">{current?.label}</h1>
-              {actions && <div className="flex items-center gap-2">{actions}</div>}
-            </div>
-            {children}
-          </div>
-        </main>
-      </div>
+  const [open, setOpen] = useState(false);
+  const query = searchValue;
+  const search = useRef(null);
+  const current = nav.find(n => n.key === active);
+  useEffect(() => {
+    const keydown = e => {
+      if (e.key === 'Escape') setOpen(false);
+      if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName) && !e.target.isContentEditable) {
+        e.preventDefault(); search.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, []);
+  const navigate = key => { onNavigate(key); setOpen(false); onSearch?.(''); };
+  const initials = (user.name || 'Administrator').split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase();
+  return <div className="bog-admin">
+    <a className="bog-skip" href="#admin-content">Skip to content</a>
+    {open && <button className="bog-scrim" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+    <aside className={'bog-sidebar' + (open ? ' is-open' : '')} aria-label="Admin navigation">
+      <div className="bog-brand-row"><Brand/><button className="bog-mobile-close" aria-label="Close navigation" onClick={() => setOpen(false)}>×</button></div>
+      <nav className="bog-nav" aria-label="Workspace"><p>Workspace</p>
+        {nav.filter(n => n.key !== 'finance').map(n => <button key={n.key} className={active === n.key ? 'is-active' : ''} aria-current={active === n.key ? 'page' : undefined} onClick={() => navigate(n.key)}>{n.icon}<span>{n.label}</span><span className="bog-chevron" aria-hidden="true">›</span></button>)}
+        <p>Operations</p>
+        {nav.filter(n => n.key === 'finance').map(n => <button key={n.key} className={active === n.key ? 'is-active' : ''} aria-current={active === n.key ? 'page' : undefined} onClick={() => navigate(n.key)}>{n.icon}<span>{n.label}</span><span className="bog-chevron" aria-hidden="true">›</span></button>)}
+      </nav>
+      <div className="bog-account"><span className="bog-avatar">{initials}</span><span className="bog-account-copy"><strong>{user.name}</strong><small>{user.role?.replaceAll('_', ' ')}</small></span><button onClick={onLogout} title={t('nav.signout')} aria-label={t('nav.signout')}>↪</button></div>
+    </aside>
+    <div className="bog-main">
+      <header className="bog-topbar">
+        <button className="bog-menu" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><MenuIcon/></button>
+        <span className="bog-mobile-brand">Bogcha</span>
+        <form className="bog-search" role="search" onSubmit={e => { e.preventDefault(); onSearch?.(query.trim()); }}>
+          <SearchIcon/><input ref={search} type="search" aria-label="Search children" placeholder="Search children…" value={query} onChange={e => { onSearch?.(e.target.value); }}/><kbd>/</kbd>
+        </form>
+        <div className="bog-top-actions"><LangSwitcher/><span className="bog-online"><i/> Admin workspace</span></div>
+      </header>
+      <main id="admin-content" className="bog-content">
+        <div className="bog-page-heading"><div><p>Workspace / {current?.label}</p><h1>{active === 'overview' ? 'Good day, ' + (user.name || 'Administrator').split(' ')[0] : current?.label}</h1></div>{actions && <div className="bog-heading-actions">{actions}</div>}</div>
+        {children}
+      </main>
     </div>
-  );
+  </div>;
 }

@@ -74,12 +74,13 @@ export function Badge({ children, tone = 'neutral' }) {
   );
 }
 
-export function Stat({ label, value, sub }) {
+export function Stat({ label, value, sub, icon, tone = 'rose' }) {
   return (
-    <Card className="p-5">
-      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
-      {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
+    <Card className="bog-stat">
+      {icon && <span className={'bog-stat-icon bog-stat-' + tone} aria-hidden="true">{icon}</span>}
+      <div className="bog-stat-value">{value}</div>
+      <div className="bog-stat-label">{label}</div>
+      {sub && <div className="bog-stat-sub">{sub}</div>}
     </Card>
   );
 }

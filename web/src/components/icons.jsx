@@ -6,3 +6,5 @@ export const IconChildren = (p) => (<svg {...s} {...p}><circle cx="9" cy="7" r="
 export const IconFinance = (p) => (<svg {...s} {...p}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>);
 export const IconCheck = (p) => (<svg {...s} {...p}><path d="M20 6 9 17l-5-5"/></svg>);
 export const IconPlus = (p) => (<svg {...s} {...p}><path d="M12 5v14M5 12h14"/></svg>);
+
+export const IconCalendar = (p) => (<svg {...s} {...p}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-5"/></svg>);

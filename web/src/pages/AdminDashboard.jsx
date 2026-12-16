@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { AppShell } from '../components/AppShell.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { Button, Card, Input, Select, Stat, Badge, Spinner, EmptyState } from '../components/ui.jsx';
-import { IconOverview, IconChildren, IconFinance, IconPlus, IconCheck } from '../components/icons.jsx';
+import { IconOverview, IconChildren, IconFinance, IconPlus, IconCheck, IconCalendar } from '../components/icons.jsx';
 import { formatUZS, uzsToTiyin, formatDate } from '../lib/format.js';
 import { useLang } from '../i18n.jsx';
 
@@ -14,9 +14,11 @@ export default function AdminDashboard({ user, onLogout }) {
   const NAV = [
     { key: 'overview', label: t('nav.overview'), icon: <IconOverview /> },
     { key: 'children', label: t('nav.children'), icon: <IconChildren /> },
+    { key: 'attendance', label: t('nav.attendance'), icon: <IconCalendar /> },
     { key: 'finance', label: t('nav.finance'), icon: <IconFinance /> },
   ];
   const [section, setSection] = useState('overview');
+  const [search, setSearch] = useState('');
   const [kg, setKg] = useState(null);
   const [groups, setGroups] = useState([]);
   const [children, setChildren] = useState([]);
@@ -61,6 +63,8 @@ export default function AdminDashboard({ user, onLogout }) {
     return <Badge>—</Badge>;
   };
 
+  const visibleChildren = children.filter(c => c.name.toLowerCase().includes(search.toLowerCase()) || groupName(c.group_id).toLowerCase().includes(search.toLowerCase()));
+
   const actions = section === 'children' && kg ? (
     <>
       <Button variant="outline" size="sm" onClick={() => setModal('group')}><IconPlus /> {t('btn.group')}</Button>
@@ -69,14 +73,14 @@ export default function AdminDashboard({ user, onLogout }) {
   ) : null;
 
   return (
-    <AppShell user={user} onLogout={onLogout} nav={NAV} active={section} onNavigate={setSection} actions={actions}>
+    <AppShell user={user} onLogout={onLogout} nav={NAV} active={section} searchValue={search} onNavigate={setSection} onSearch={q => { setSearch(q); if (q.trim()) setSection('children'); }} actions={actions}>
       {loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> {t('common.loading')}</div>}
       {error && <div className="rounded-md border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</div>}
 
       {!loading && kg && (
         <>
           {section === 'overview' && (
-            <div className="space-y-6">
+            <div className="bog-overview space-y-6">
               <div className="relative overflow-hidden rounded-2xl border border-border">
                 <img src="/img/classroom.jpg" alt="" className="h-36 w-full object-cover sm:h-44" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-black/10" />
@@ -86,13 +90,29 @@ export default function AdminDashboard({ user, onLogout }) {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <Stat label={t('ov.groups')} value={groups.length} />
-                <Stat label={t('ov.children')} value={children.length} />
-                <Stat label={t('ov.capacity')} value={capacity} sub={`${Math.round((children.length / Math.max(capacity, 1)) * 100)}${t('ov.filled')}`} />
-                <Stat label={t('ov.present')} value={present} sub={formatDate(today())} />
+                <Stat icon={<IconOverview />} tone="blue" label={t('ov.groups')} value={groups.length} />
+                <Stat icon={<IconChildren />} tone="rose" label={t('ov.children')} value={children.length} />
+                <Stat icon={<IconOverview />} tone="amber" label={t('ov.capacity')} value={capacity} sub={`${Math.round((children.length / Math.max(capacity, 1)) * 100)}${t('ov.filled')}`} />
+                <Stat icon={<IconCheck />} tone="green" label={t('ov.present')} value={present} sub={formatDate(today())} />
+              </div>
+              <div className="bog-overview-grid">
+                <Card className="bog-capacity">
+                  <div className="bog-panel-heading"><h2>Group capacity</h2><p>Active children and available places</p></div>
+                  {groups.map(g => {
+                    const count = children.filter(c => c.group_id === g.id).length;
+                    return <div className="bog-capacity-row" key={g.id}><span>{g.name}</span><div className="bog-track" role="progressbar" aria-label={g.name} aria-valuenow={count} aria-valuemin={0} aria-valuemax={Math.max(count, g.capacity)}><i style={{width: Math.min(100, count / Math.max(1, g.capacity) * 100) + '%'}}/></div><small>{count}/{g.capacity}</small></div>;
+                  })}
+                  {!groups.length && <p className="bog-panel-empty">No groups yet.</p>}
+                </Card>
+                <Card>
+                  <div className="bog-panel-heading"><h2>Quick actions</h2><p>Open frequently used tools</p></div>
+                  <div className="bog-quick">
+                    {NAV.filter(n => n.key !== 'overview').map(n => <button key={n.key} onClick={() => { setSearch(''); setSection(n.key); }}>{n.icon}{n.label}<span>›</span></button>)}
+                  </div>
+                </Card>
               </div>
               <Card>
-                <div className="border-b border-border px-5 py-3.5 text-sm font-semibold">{t('ov.today')}</div>
+                <div className="bog-panel-heading"><h2>{t('ov.today')}</h2><p>Current attendance status</p></div>
                 <ul className="divide-y divide-border">
                   {children.map((c) => (
                     <li key={c.id} className="flex items-center justify-between px-5 py-3 text-sm">
@@ -105,10 +125,10 @@ export default function AdminDashboard({ user, onLogout }) {
             </div>
           )}
 
-          {section === 'children' && (
+          {(section === 'children' || section === 'attendance') && (
             <Card className="overflow-hidden">
               <Table head={[t('tbl.name'), t('tbl.group'), 'PINFL', t('tbl.today'), '']}>
-                {children.map((c) => (
+                {visibleChildren.map((c) => (
                   <tr key={c.id} className="border-t border-border hover:bg-muted/50">
                     <Td className="font-medium">{c.name}</Td>
                     <Td className="text-muted-foreground">{groupName(c.group_id)}</Td>
@@ -124,7 +144,7 @@ export default function AdminDashboard({ user, onLogout }) {
                   </tr>
                 ))}
               </Table>
-              {children.length === 0 && <EmptyState title={t('empty.children.t')} hint={t('empty.children.d')} />}
+              {visibleChildren.length === 0 && <EmptyState title={t('empty.children.t')} hint={t('empty.children.d')} />}
             </Card>
           )}
 

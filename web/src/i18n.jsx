@@ -145,6 +145,9 @@ const dict = {
   },
 };
 
+dict.en['nav.attendance'] = 'Attendance';
+dict.uz['nav.attendance'] = 'Davomat';
+dict.ru['nav.attendance'] = 'Посещаемость';
 const LangContext = createContext(null);
 
 export function LanguageProvider({ children }) {
